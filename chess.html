@@ -96,7 +96,6 @@
         .btn:hover {
             filter: brightness(1.1);
         }
-        /* 兵升变弹窗 */
         .promotion-overlay {
             position: absolute;
             top: 0;
@@ -175,13 +174,10 @@
                 <button class="btn reset" id="resetBtn">↺ 重置</button>
             </div>
         </div>
-        <!-- 兵升变弹窗 -->
         <div class="promotion-overlay" id="promotionOverlay">
             <div class="promotion-dialog">
                 <h3>♛ 兵升变</h3>
-                <div class="promotion-options" id="promotionOptions">
-                    <!-- 动态生成 -->
-                </div>
+                <div class="promotion-options" id="promotionOptions"></div>
             </div>
         </div>
     </div>
@@ -192,24 +188,19 @@
             const turnDisplay = document.getElementById('turnDisplay');
             const promotionOverlay = document.getElementById('promotionOverlay');
             const promotionOptions = document.getElementById('promotionOptions');
-
             const BOARD_SIZE = 8;
             let board = [];
             let currentTurn = 'black';
             let selectedSquare = null;
             let validMoves = [];
-            // 升变暂存
-            let pendingPromotion = null; // { row, col, color }
+            let pendingPromotion = null;
 
-            function getBoardFlipped() {
-                return currentTurn === 'black';
-            }
+            function getBoardFlipped() { return currentTurn === 'black'; }
 
             const PIECE_SYMBOLS = {
                 'K': '♔', 'Q': '♕', 'R': '♖', 'B': '♗', 'N': '♘', 'P': '♙',
                 'k': '♚', 'q': '♛', 'r': '♜', 'b': '♝', 'n': '♞', 'p': '♟'
             };
-            // 升变可选棋子 (按顺序)
             const PROMOTION_PIECES = ['Q', 'R', 'B', 'N'];
 
             function initBoard() {
@@ -235,32 +226,24 @@
                 drawBoard();
             }
 
-            // ---------- 绘制 (同前) ----------
             function drawBoard() {
                 const size = 560;
                 const squareSize = size / BOARD_SIZE;
                 const flipped = getBoardFlipped();
-
                 const lightColor = '#f0d9b5';
                 const darkColor = '#b58863';
                 const selectedColor = '#7fc97f';
                 const validColor = 'rgba(0, 180, 60, 0.45)';
-
                 for (let i = 0; i < BOARD_SIZE; i++) {
                     for (let j = 0; j < BOARD_SIZE; j++) {
                         let row = flipped ? (BOARD_SIZE - 1 - i) : i;
                         let col = flipped ? (BOARD_SIZE - 1 - j) : j;
-
                         const x = j * squareSize;
                         const y = i * squareSize;
                         const isLight = (row + col) % 2 === 0;
                         ctx.fillStyle = isLight ? lightColor : darkColor;
-
-                        if (selectedSquare && selectedSquare.row === row && selectedSquare.col === col) {
-                            ctx.fillStyle = selectedColor;
-                        }
+                        if (selectedSquare && selectedSquare.row === row && selectedSquare.col === col) ctx.fillStyle = selectedColor;
                         ctx.fillRect(x, y, squareSize, squareSize);
-
                         const isValid = validMoves.some(m => m.row === row && m.col === col);
                         if (isValid) {
                             ctx.beginPath();
@@ -271,7 +254,6 @@
                             ctx.lineWidth = 2;
                             ctx.stroke();
                         }
-
                         const cell = board[row][col];
                         if (cell) {
                             const symbolKey = cell.color === 'white' ? cell.piece : cell.piece.toLowerCase();
@@ -292,7 +274,6 @@
                         }
                     }
                 }
-
                 ctx.font = 'bold 14px "Segoe UI"';
                 ctx.fillStyle = '#3d2a17';
                 ctx.textAlign = 'center';
@@ -301,19 +282,14 @@
                 const ranks = '12345678';
                 for (let i = 0; i < 8; i++) {
                     const idx = flipped ? (7 - i) : i;
-                    const fileX = i * squareSize + squareSize/2;
-                    const fileY = 8 * squareSize - 20;
-                    ctx.fillText(files[idx], fileX, fileY);
-                    const rankY = i * squareSize + squareSize/2 + 6;
-                    const rankX = 12;
+                    ctx.fillText(files[idx], i * squareSize + squareSize/2, 8 * squareSize - 20);
                     ctx.textAlign = 'left';
                     ctx.textBaseline = 'middle';
-                    ctx.fillText(ranks[idx], rankX, rankY);
+                    ctx.fillText(ranks[idx], 12, i * squareSize + squareSize/2 + 6);
                     ctx.textAlign = 'center';
                 }
             }
 
-            // ---------- 走法生成 ----------
             function generateMoves(row, col) {
                 const cell = board[row][col];
                 if (!cell) return [];
@@ -329,7 +305,6 @@
                     if (target && target.color === enemy) return false;
                     return true;
                 };
-
                 switch (piece) {
                     case 'P': {
                         const dir = color === 'white' ? -1 : 1;
@@ -344,45 +319,33 @@
                         }
                         for (const dc of [-1, 1]) {
                             const nc = col + dc;
-                            if (inBounds(nr, nc) && board[nr][nc] && board[nr][nc].color === enemy) {
-                                moves.push({ row: nr, col: nc });
-                            }
+                            if (inBounds(nr, nc) && board[nr][nc] && board[nr][nc].color === enemy) moves.push({ row: nr, col: nc });
                         }
                         break;
                     }
                     case 'N': {
-                        const knightOffsets = [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
-                        for (const [dr, dc] of knightOffsets) {
+                        const offsets = [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
+                        for (const [dr, dc] of offsets) {
                             const nr = row + dr, nc = col + dc;
                             if (inBounds(nr, nc)) {
                                 const target = board[nr][nc];
                                 if (!target || target.color === enemy) moves.push({ row: nr, col: nc });
                             }
                         }
-                        break;
-                    }
+                        break;\n                    }
                     case 'B': {
                         for (const [dr, dc] of [[-1,-1],[-1,1],[1,-1],[1,1]]) {
-                            for (let i = 1; i < 8; i++) {
-                                const nr = row + dr*i, nc = col + dc*i;
-                                if (!addMove(nr, nc)) break;
-                            }
+                            for (let i = 1; i < 8; i++) { if (!addMove(row + dr*i, col + dc*i)) break; }
                         }
                         break;\n                    }
                     case 'R': {
                         for (const [dr, dc] of [[-1,0],[1,0],[0,-1],[0,1]]) {
-                            for (let i = 1; i < 8; i++) {
-                                const nr = row + dr*i, nc = col + dc*i;
-                                if (!addMove(nr, nc)) break;
-                            }
+                            for (let i = 1; i < 8; i++) { if (!addMove(row + dr*i, col + dc*i)) break; }
                         }
                         break;\n                    }
                     case 'Q': {
                         for (const [dr, dc] of [[-1,-1],[-1,1],[1,-1],[1,1],[-1,0],[1,0],[0,-1],[0,1]]) {
-                            for (let i = 1; i < 8; i++) {
-                                const nr = row + dr*i, nc = col + dc*i;
-                                if (!addMove(nr, nc)) break;
-                            }
+                            for (let i = 1; i < 8; i++) { if (!addMove(row + dr*i, col + dc*i)) break; }
                         }
                         break;\n                    }
                     case 'K': {
@@ -407,14 +370,11 @@
                     const captured = board[m.row][m.col];
                     board[m.row][m.col] = board[row][col];
                     board[row][col] = null;
-
                     let kingPos = null;
                     for (let r = 0; r < 8; r++) {
                         for (let c = 0; c < 8; c++) {
                             const cell = board[r][c];
-                            if (cell && cell.piece === 'K' && cell.color === color) {
-                                kingPos = { row: r, col: c };
-                            }
+                            if (cell && cell.piece === 'K' && cell.color === color) kingPos = { row: r, col: c };
                         }
                     }
                     let inCheck = false;
@@ -424,19 +384,14 @@
                                 const cell = board[r][c];
                                 if (cell && cell.color === enemy) {
                                     const enemyMoves = generateMoves(r, c);
-                                    if (enemyMoves.some(mm => mm.row === kingPos.row && mm.col === kingPos.col)) {
-                                        inCheck = true;
-                                        break;
-                                    }
+                                    if (enemyMoves.some(mm => mm.row === kingPos.row && mm.col === kingPos.col)) { inCheck = true; break; }
                                 }
                             }
                             if (inCheck) break;
                         }
                     }
-
                     board[row][col] = board[m.row][m.col];
                     board[m.row][m.col] = captured;
-
                     if (!inCheck) legal.push(m);
                 }
                 return legal;
@@ -445,14 +400,11 @@
             function getLegalMovesFor(row, col) {
                 const cell = board[row][col];
                 if (!cell) return [];
-                const raw = generateMoves(row, col);
-                return filterLegalMoves(row, col, raw);
+                return filterLegalMoves(row, col, generateMoves(row, col));
             }
 
-            // ---------- 升变处理 ----------
             function showPromotionDialog(row, col, color) {
                 pendingPromotion = { row, col, color };
-                // 生成按钮 (使用棋子符号)
                 promotionOptions.innerHTML = '';
                 PROMOTION_PIECES.forEach(piece => {
                     const btn = document.createElement('button');
@@ -460,9 +412,7 @@
                     const symbolKey = color === 'white' ? piece : piece.toLowerCase();
                     btn.textContent = PIECE_SYMBOLS[symbolKey];
                     btn.dataset.piece = piece;
-                    btn.addEventListener('click', () => {
-                        applyPromotion(piece);
-                    });
+                    btn.addEventListener('click', () => applyPromotion(piece));
                     promotionOptions.appendChild(btn);
                 });
                 promotionOverlay.classList.add('active');
@@ -474,8 +424,6 @@
                 board[row][col] = { piece, color };
                 pendingPromotion = null;
                 promotionOverlay.classList.remove('active');
-
-                // 升变完成，切换回合
                 currentTurn = currentTurn === 'white' ? 'black' : 'white';
                 selectedSquare = null;
                 validMoves = [];
@@ -483,23 +431,17 @@
                 drawBoard();
             }
 
-            // ---------- 走子逻辑 (加入升变检测) ----------
             function executeMove(fromRow, fromCol, toRow, toCol) {
                 const piece = board[fromRow][fromCol];
                 board[toRow][toCol] = piece;
                 board[fromRow][fromCol] = null;
-
-                // 检测兵升变: 兵到达对方底线
                 if (piece.piece === 'P') {
                     const promotionRow = piece.color === 'white' ? 0 : 7;
                     if (toRow === promotionRow) {
-                        // 弹出升变选择，暂不切换回合
                         showPromotionDialog(toRow, toCol, piece.color);
-                        return; // 升变完成后再切换回合
+                        return;
                     }
                 }
-
-                // 无升变，正常切换回合
                 currentTurn = currentTurn === 'white' ? 'black' : 'white';
                 selectedSquare = null;
                 validMoves = [];
@@ -507,38 +449,24 @@
                 drawBoard();
             }
 
-            // ---------- 点击处理 ----------
             function handleSquareClick(row, col) {
-                // 如果升变弹窗打开，忽略棋盘点击
                 if (promotionOverlay.classList.contains('active')) return;
-
                 if (selectedSquare) {
                     const isTarget = validMoves.some(m => m.row === row && m.col === col);
-                    if (isTarget) {
-                        executeMove(selectedSquare.row, selectedSquare.col, row, col);
-                        return;
-                    }
+                    if (isTarget) { executeMove(selectedSquare.row, selectedSquare.col, row, col); return; }
                 }
-
                 const cell = board[row][col];
                 if (cell && cell.color === currentTurn) {
                     const moves = getLegalMovesFor(row, col);
-                    if (moves.length > 0) {
-                        selectedSquare = { row, col };
-                        validMoves = moves;
-                    } else {
-                        selectedSquare = null;
-                        validMoves = [];
-                    }
-                    drawBoard();
+                    selectedSquare = moves.length > 0 ? { row, col } : null;
+                    validMoves = moves;
                 } else {
                     selectedSquare = null;
                     validMoves = [];
-                    drawBoard();
                 }
+                drawBoard();
             }
 
-            // ---------- 事件绑定 ----------
             function getSquareFromEvent(e) {
                 const rect = canvas.getBoundingClientRect();
                 const scaleX = canvas.width / rect.width;
@@ -554,30 +482,22 @@
                 }
                 const canvasX = (clientX - rect.left) * scaleX;
                 const canvasY = (clientY - rect.top) * scaleY;
-                if (canvasX < 0 || canvasX >= canvas.width || canvasY < 0 || canvasY >= canvas.height) {
-                    return null;
-                }
+                if (canvasX < 0 || canvasX >= canvas.width || canvasY < 0 || canvasY >= canvas.height) return null;
                 const col = Math.floor(canvasX / (canvas.width / BOARD_SIZE));
                 const row = Math.floor(canvasY / (canvas.height / BOARD_SIZE));
                 const flipped = getBoardFlipped();
-                const actualRow = flipped ? (BOARD_SIZE - 1 - row) : row;
-                const actualCol = flipped ? (BOARD_SIZE - 1 - col) : col;
-                return { row: actualRow, col: actualCol };
+                return { row: flipped ? (BOARD_SIZE - 1 - row) : row, col: flipped ? (BOARD_SIZE - 1 - col) : col };
             }
 
             function onCanvasClick(e) {
                 const sq = getSquareFromEvent(e);
-                if (sq) {
-                    handleSquareClick(sq.row, sq.col);
-                }
+                if (sq) handleSquareClick(sq.row, sq.col);
                 e.preventDefault();
             }
 
             function onTouchStart(e) {
                 const sq = getSquareFromEvent(e);
-                if (sq) {
-                    handleSquareClick(sq.row, sq.col);
-                }
+                if (sq) handleSquareClick(sq.row, sq.col);
                 e.preventDefault();
             }
 
@@ -587,14 +507,12 @@
                 turnDisplay.textContent = `${symbol} ${turnName}走`;
             }
 
-            // ---------- 初始化 ----------
             function init() {
                 resetGame();
                 canvas.addEventListener('click', onCanvasClick);
                 canvas.addEventListener('touchstart', onTouchStart, { passive: false });
                 document.getElementById('resetBtn').addEventListener('click', resetGame);
             }
-
             init();
         })();
     </script>
