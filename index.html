@@ -3,6 +3,7 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="凤凰蛋成就展示主页，附带太空飞船、象棋、聊天、搜索等静态页面。">
     <title>凤凰蛋成就展示</title>
     <style>
         * {
@@ -206,6 +207,10 @@
             background: linear-gradient(135deg, #388e3c, #1b5e20);
         }
         
+        .nav-btn.other {
+            background: linear-gradient(135deg, #ef6c00, #e65100);
+        }
+        
         .footer {
             margin-top: 40px;
             color: #666;
@@ -234,7 +239,7 @@
             color: #c62828;
             text-align: left;
             font-size: 0.95rem;
-            display: none; /* 默认隐藏，仅在需要时显示 */
+            display: none;
         }
         
         .security-notice h3 {
@@ -331,13 +336,12 @@
         </div>
         
         <div class="navigation">
-            <!-- 使用安全的URL编码 -->
-            <a href="/space" class="nav-btn space">
-                🚀 太空飞船冒险
-            </a>
-            <a href="/about" class="nav-btn my">
-                📖 关于我...
-            </a>
+            <a href="space.html" class="nav-btn space">🚀 太空飞船冒险</a>
+            <a href="about.html" class="nav-btn my">📖 关于我</a>
+            <a href="chess.html" class="nav-btn other">♟ 国际象棋</a>
+            <a href="pvz.html" class="nav-btn other">🌻 植物大战僵尸</a>
+            <a href="chat.html" class="nav-btn other">💬 AI 聊天</a>
+            <a href="so.html" class="nav-btn other">🔍 搜索起始页</a>
         </div>
         
         <div class="footer">
@@ -346,86 +350,24 @@
     </div>
     
     <script>
-        // 安全处理函数
         function sanitizeInput(input) {
             if (!input) return '';
-            
-            // 创建临时div元素进行文本转换
             const div = document.createElement('div');
             div.textContent = input;
-            
-            // 返回纯文本内容，避免HTML注入
             return div.textContent;
         }
         
-        // 安全地设置图片源
-        function setImageSourceSafely(imgElement, src) {
-            try {
-                // 验证URL是否安全
-                const url = new URL(src, window.location.origin);
-                
-                // 只允许同源或特定的安全域名
-                const allowedDomains = [
-                    window.location.hostname,
-                    'localhost',
-                    '127.0.0.1'
-                ];
-                
-                if (!allowedDomains.includes(url.hostname) && !url.hostname.endsWith('.github.io')) {
-                    throw new Error('不安全的图片源');
-                }
-                
-                // 设置图片源
-                imgElement.src = src;
-                
-                // 移除错误消息
-                document.getElementById('errorMessage').style.display = 'none';
-            } catch (error) {
-                console.error('图片加载错误:', error);
-                showFallbackImage(imgElement);
-                showErrorMessage('图片加载失败，已使用安全替代方案。');
-            }
-        }
-        
-        // 显示后备图片
-        function showFallbackImage(imgElement) {
-            // 隐藏原图片
-            imgElement.style.display = 'none';
-            
-            // 创建SVG后备
-            const container = imgElement.parentElement;
-            const existingFallback = container.querySelector('.fallback-image');
-            if (existingFallback) return;
-            
-            const svgFallback = document.createElement('div');
-            svgFallback.className = 'fallback-image';
-            svgFallback.innerHTML = `
-                <div style="width: 100%; max-width: 400px; height: 300px; background: linear-gradient(135deg, #ffd54f, #ffb300); border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; position: relative; margin: 0 auto; box-shadow: 0 10px 25px rgba(0,0,0,0.2); border: 5px solid #ff9800; display: flex; align-items: center; justify-content: center;">
-                    <div style="text-align: center; color: #d32f2f; font-weight: bold; font-size: 1.5rem;">
-                        🥚 超级凤凰蛋 🥚<br>
-                        <span style="font-size: 1rem;">等级: 2500</span>
-                    </div>
-                </div>
-            `;
-            
-            container.appendChild(svgFallback);
-        }
-        
-        // 显示错误消息
         function showErrorMessage(message) {
             const errorDiv = document.getElementById('errorMessage');
             errorDiv.textContent = sanitizeInput(message);
             errorDiv.style.display = 'block';
         }
         
-        // 检查URL参数中的安全问题
         function checkURLSecurity() {
             const urlParams = new URLSearchParams(window.location.search);
             let hasSecurityIssue = false;
             
-            // 检查是否有可疑参数
             for (const [key, value] of urlParams) {
-                // 检查是否有脚本注入尝试
                 const suspiciousPatterns = [
                     /<script/i,
                     /javascript:/i,
@@ -446,54 +388,30 @@
                 if (hasSecurityIssue) break;
             }
             
-            // 如果有安全问题，显示警告
             if (hasSecurityIssue) {
                 document.getElementById('securityNotice').style.display = 'block';
-                
-                // 记录安全事件（在实际应用中，这里可以发送到服务器）
                 console.log('安全事件: 检测到可疑URL参数');
             }
         }
         
-        // 页面加载完成后的初始化
         document.addEventListener('DOMContentLoaded', function() {
-            // 检查URL安全
             checkURLSecurity();
             
-            // 安全地设置图片源
-            const eggImage = document.getElementById('phoenixEggImage');
-            
-            // 检查图片是否正常加载
-            eggImage.addEventListener('error', function() {
-                showFallbackImage(this);
-                showErrorMessage('凤凰蛋图片加载失败，已使用安全替代方案。');
-            });
-            
-            // 尝试加载图片
-            eggImage.addEventListener('load', function() {
-                document.getElementById('errorMessage').style.display = 'none';
-            });
-            
-            // 为成就区域添加安全的点击效果
             const achievementSection = document.querySelector('.achievement-section');
             achievementSection.addEventListener('click', function() {
                 this.style.transform = 'scale(0.99)';
                 setTimeout(() => {
                     this.style.transform = 'scale(1)';
                 }, 200);
-                
-                // 创建安全的庆祝效果
                 createSafeCelebration();
             });
             
-            // 创建安全的庆祝效果
             function createSafeCelebration() {
                 const emojis = ['✨', '🌟', '🎊', '🥳', '🎉', '⭐'];
                 const container = document.querySelector('.container');
                 
                 for (let i = 0; i < 12; i++) {
                     const emoji = document.createElement('div');
-                    // 使用textContent而不是innerHTML来设置表情符号
                     emoji.textContent = emojis[Math.floor(Math.random() * emojis.length)];
                     emoji.style.position = 'absolute';
                     emoji.style.fontSize = Math.random() * 20 + 20 + 'px';
@@ -506,7 +424,6 @@
                     
                     container.appendChild(emoji);
                     
-                    // 移除元素
                     setTimeout(() => {
                         if (emoji.parentNode) {
                             emoji.remove();
@@ -514,11 +431,9 @@
                     }, 1500);
                 }
                 
-                // 添加CSS动画
                 if (!document.querySelector('#celebrate-style')) {
                     const style = document.createElement('style');
                     style.id = 'celebrate-style';
-                    // 使用textContent而不是innerHTML
                     style.textContent = `
                         @keyframes floatUp {
                             0% { transform: translateY(0) rotate(0deg); opacity: 0.9; }
@@ -529,7 +444,6 @@
                 }
             }
             
-            // 安全地处理所有用户生成的内容
             const userContentElements = document.querySelectorAll('[data-user-content]');
             userContentElements.forEach(element => {
                 const originalContent = element.getAttribute('data-user-content');
@@ -537,19 +451,6 @@
                     element.textContent = sanitizeInput(originalContent);
                 }
             });
-        });
-        
-        // 防止右键菜单和F12（简单防护，实际中应该服务器端验证）
-        document.addEventListener('contextmenu', function(e) {
-            e.preventDefault();
-        });
-        
-        // 防止F12（仅基础防护）
-        document.addEventListener('keydown', function(e) {
-            if (e.key === 'F12' || (e.ctrlKey && e.shiftKey && e.key === 'I')) {
-                e.preventDefault();
-                alert('为了安全考虑，开发者工具已被禁用。');
-            }
         });
     </script>
 </body>
