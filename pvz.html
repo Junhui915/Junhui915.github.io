@@ -1,8 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh">
+<html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="植物大战僵尸网页小游戏。">
     <title>植物大战僵尸网页版</title>
     <style>
         body {
@@ -10,13 +11,17 @@
             background-color: #f0f0f0;
             margin: 0;
             padding: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             overflow: hidden;
         }
         
         #game-container {
-            width: 800px;
-            height: 600px;
-            margin: 20px auto;
+            width: min(92vw, 800px);
+            aspect-ratio: 4 / 3;
+            margin: 0 auto;
             position: relative;
             background-color: #8bc34a;
             border: 5px solid #5a9216;
@@ -41,6 +46,7 @@
             bottom: 10px;
             left: 10px;
             display: flex;
+            gap: 5px;
             background-color: rgba(255, 255, 255, 0.7);
             padding: 10px;
             border-radius: 10px;
@@ -177,6 +183,13 @@
             height: 100%;
             background-color: #4caf50;
         }
+        
+        @media (max-width: 480px) {
+            #sun-counter { font-size: 16px; padding: 6px 10px; }
+            .plant-option { width: 40px; height: 40px; margin: 0 3px; }
+            #plant-selector { padding: 8px; }
+            #game-over { font-size: 28px; }
+        }
     </style>
 </head>
 <body>
@@ -195,7 +208,6 @@
     </div>
 
     <script>
-        // 游戏状态
         const gameState = {
             sun: 50,
             selectedPlant: null,
@@ -210,14 +222,12 @@
             cellHeight: 600 / 5
         };
 
-        // DOM元素
         const lawn = document.getElementById('lawn');
         const sunCounter = document.getElementById('sun-counter');
         const plantOptions = document.querySelectorAll('.plant-option');
         const gameOverScreen = document.getElementById('game-over');
         const restartBtn = document.getElementById('restart-btn');
 
-        // 初始化草坪
         function initLawn() {
             lawn.innerHTML = '';
             for (let row = 0; row < gameState.rows; row++) {
@@ -232,11 +242,10 @@
             }
         }
 
-        // 选择植物
         plantOptions.forEach(option => {
             option.addEventListener('click', function() {
                 const plantType = this.dataset.plant;
-                const cost = parseInt(this.dataset.cost);
+                const cost = parseInt(this.dataset.cost, 10);
                 
                 if (gameState.sun >= cost) {
                     gameState.selectedPlant = plantType;
@@ -248,11 +257,9 @@
             });
         });
 
-        // 放置植物
         function placePlant(row, col) {
             if (!gameState.selectedPlant || !gameState.gameActive) return;
             
-            // 检查是否已经有植物在这个位置
             const cellHasPlant = gameState.plants.some(
                 plant => plant.row === row && plant.col === col
             );
@@ -282,13 +289,11 @@
             gameState.plants.push(plant);
             renderPlant(plant);
             
-            // 如果是向日葵，开始产生阳光
             if (plant.type === 'sunflower') {
-                plant.cooldown = 300; // 向日葵生产阳光的冷却时间
+                plant.cooldown = 300;
             }
         }
 
-        // 渲染植物
         function renderPlant(plant) {
             const cell = document.querySelector(`.lawn-cell[data-row="${plant.row}"][data-col="${plant.col}"]`);
             if (!cell) return;
@@ -298,7 +303,6 @@
             plantEl.dataset.row = plant.row;
             plantEl.dataset.col = plant.col;
             
-            // 简单表示不同类型的植物
             if (plant.type === 'peashooter') {
                 plantEl.textContent = '🌱';
             } else if (plant.type === 'sunflower') {
@@ -307,7 +311,6 @@
                 plantEl.textContent = '🌰';
             }
             
-            // 添加血条
             const healthBar = document.createElement('div');
             healthBar.className = 'health-bar';
             const healthFill = document.createElement('div');
@@ -320,33 +323,27 @@
             
             plant.element = plantEl;
             plant.healthBar = healthFill;
-            
-            // 更新血条
             updatePlantHealth(plant);
         }
 
-        // 更新植物血条
         function updatePlantHealth(plant) {
             if (plant.healthBar) {
                 const percent = (plant.health / plant.maxHealth) * 100;
                 plant.healthBar.style.width = `${percent}%`;
                 
-                // 根据血量改变颜色
                 if (percent < 30) {
-                    plant.healthBar.style.backgroundColor = '#f44336'; // 红色
+                    plant.healthBar.style.backgroundColor = '#f44336';
                 } else if (percent < 60) {
-                    plant.healthBar.style.backgroundColor = '#ff9800'; // 橙色
+                    plant.healthBar.style.backgroundColor = '#ff9800';
                 } else {
-                    plant.healthBar.style.backgroundColor = '#4caf50'; // 绿色
+                    plant.healthBar.style.backgroundColor = '#4caf50';
                 }
             }
         }
 
-        // 生成阳光
         function generateSun() {
             if (!gameState.gameActive) return;
             
-            // 随机位置生成阳光
             const x = Math.random() * 700 + 50;
             const y = Math.random() * 400 + 50;
             
@@ -371,7 +368,6 @@
             document.getElementById('game-container').appendChild(sunEl);
             sun.element = sunEl;
             
-            // 阳光自动下落
             const fallInterval = setInterval(() => {
                 if (sun.collected) {
                     clearInterval(fallInterval);
@@ -388,7 +384,6 @@
             }, 30);
         }
 
-        // 收集阳光
         function collectSun(sun) {
             if (sun.collected) return;
             
@@ -398,7 +393,6 @@
             removeSun(sun);
         }
 
-        // 移除阳光
         function removeSun(sun) {
             if (sun.element && sun.element.parentNode) {
                 sun.element.parentNode.removeChild(sun.element);
@@ -406,12 +400,10 @@
             gameState.suns = gameState.suns.filter(s => s !== sun);
         }
 
-        // 更新阳光计数器
         function updateSunCounter() {
             sunCounter.textContent = `阳光: ${gameState.sun}`;
         }
 
-        // 生成僵尸
         function spawnZombie() {
             if (!gameState.gameActive) return;
             
@@ -425,7 +417,7 @@
                 speed: 0.5,
                 attackDamage: 0.5,
                 attackCooldown: 0,
-                attackRate: 60, // 每60帧攻击一次
+                attackRate: 60,
                 element: null,
                 healthBar: null,
                 isAttacking: false
@@ -439,7 +431,6 @@
             zombieEl.style.top = `${row * gameState.cellHeight + 30}px`;
             zombieEl.style.left = `${zombie.x}px`;
             
-            // 添加血条
             const healthBar = document.createElement('div');
             healthBar.className = 'health-bar';
             const healthFill = document.createElement('div');
@@ -453,7 +444,6 @@
             zombie.healthBar = healthFill;
         }
 
-        // 更新僵尸血条
         function updateZombieHealth(zombie) {
             if (zombie.healthBar) {
                 const percent = (zombie.health / zombie.maxHealth) * 100;
@@ -461,15 +451,12 @@
             }
         }
 
-        // 植物攻击
         function plantAttack(plant) {
             if (plant.type !== 'peashooter') return;
             
-            // 检查这一行是否有僵尸
             const zombiesInRow = gameState.zombies.filter(z => z.row === plant.row);
             if (zombiesInRow.length === 0) return;
             
-            // 创建豌豆
             const projectile = {
                 row: plant.row,
                 x: plant.col * gameState.cellWidth + 30,
@@ -490,7 +477,6 @@
             projectile.element = projectileEl;
         }
 
-        // 僵尸攻击植物
         function zombieAttackPlant(zombie, plant) {
             if (zombie.attackCooldown <= 0) {
                 plant.health -= zombie.attackDamage;
@@ -498,7 +484,6 @@
                 zombie.attackCooldown = zombie.attackRate;
                 zombie.isAttacking = true;
                 
-                // 添加攻击动画效果
                 if (zombie.element) {
                     zombie.element.style.transform = 'translateX(-5px)';
                     setTimeout(() => {
@@ -508,7 +493,6 @@
                     }, 100);
                 }
                 
-                // 检查植物是否死亡
                 if (plant.health <= 0) {
                     removePlant(plant);
                     zombie.isAttacking = false;
@@ -518,18 +502,16 @@
             }
         }
 
-        // 游戏主循环
         function gameLoop() {
             if (!gameState.gameActive) return;
             
-            // 植物行为
             gameState.plants.forEach(plant => {
                 if (plant.type === 'sunflower' && plant.cooldown <= 0) {
                     generateSun();
-                    plant.cooldown = 300; // 重置冷却时间
+                    plant.cooldown = 300;
                 } else if (plant.type === 'peashooter' && plant.cooldown <= 0) {
                     plantAttack(plant);
-                    plant.cooldown = 100; // 重置冷却时间
+                    plant.cooldown = 100;
                 }
                 
                 if (plant.cooldown > 0) {
@@ -537,19 +519,15 @@
                 }
             });
             
-            // 僵尸移动和行为
             gameState.zombies.forEach(zombie => {
-                // 检查僵尸是否正在攻击植物
                 const attackingPlant = gameState.plants.find(plant => 
                     plant.row === zombie.row && 
                     Math.abs(plant.col * gameState.cellWidth - zombie.x) < 30
                 );
                 
                 if (attackingPlant) {
-                    // 僵尸攻击植物
                     zombieAttackPlant(zombie, attackingPlant);
                 } else {
-                    // 僵尸移动
                     zombie.x -= zombie.speed;
                     zombie.isAttacking = false;
                     if (zombie.element) {
@@ -557,20 +535,17 @@
                     }
                 }
                 
-                // 检查僵尸是否到达左边界
                 if (zombie.x < 0) {
                     gameOver();
                 }
             });
             
-            // 豌豆移动
             gameState.projectiles.forEach(projectile => {
                 projectile.x += projectile.speed;
                 if (projectile.element) {
                     projectile.element.style.left = `${projectile.x}px`;
                 }
                 
-                // 检查豌豆是否击中僵尸
                 const hitZombie = gameState.zombies.find(z => 
                     z.row === projectile.row && 
                     Math.abs(z.x - projectile.x) < 30
@@ -586,18 +561,15 @@
                     }
                 }
                 
-                // 检查豌豆是否超出边界
                 if (projectile.x > 800) {
                     removeProjectile(projectile);
                 }
             });
             
-            // 随机生成僵尸
             if (Math.random() < 0.01) {
                 spawnZombie();
             }
             
-            // 随机生成阳光
             if (Math.random() < 0.02) {
                 generateSun();
             }
@@ -605,7 +577,6 @@
             requestAnimationFrame(gameLoop);
         }
 
-        // 移除植物
         function removePlant(plant) {
             gameState.plants = gameState.plants.filter(p => p !== plant);
             if (plant.element && plant.element.parentNode) {
@@ -613,7 +584,6 @@
             }
         }
 
-        // 移除僵尸
         function removeZombie(zombie) {
             gameState.zombies = gameState.zombies.filter(z => z !== zombie);
             if (zombie.element && zombie.element.parentNode) {
@@ -621,7 +591,6 @@
             }
         }
 
-        // 移除豌豆
         function removeProjectile(projectile) {
             gameState.projectiles = gameState.projectiles.filter(p => p !== projectile);
             if (projectile.element && projectile.element.parentNode) {
@@ -629,15 +598,12 @@
             }
         }
 
-        // 游戏结束
         function gameOver() {
             gameState.gameActive = false;
             gameOverScreen.style.display = 'flex';
         }
 
-        // 重新开始游戏
         function restartGame() {
-            // 清除所有游戏元素
             gameState.plants.forEach(plant => {
                 if (plant.element && plant.element.parentNode) {
                     plant.element.parentNode.removeChild(plant.element);
@@ -662,7 +628,6 @@
                 }
             });
             
-            // 重置游戏状态
             gameState.plants = [];
             gameState.zombies = [];
             gameState.projectiles = [];
@@ -674,14 +639,10 @@
             updateSunCounter();
             gameOverScreen.style.display = 'none';
             
-            // 重置植物选择边框
             plantOptions.forEach(opt => opt.style.border = '2px solid #2e7d32');
-            
-            // 重新开始游戏循环
             gameLoop();
         }
 
-        // 辅助函数
         function getPlantCost(plantType) {
             switch (plantType) {
                 case 'sunflower': return 50;
@@ -700,11 +661,8 @@
             }
         }
 
-        // 初始化游戏
         initLawn();
         gameLoop();
-        
-        // 事件监听
         restartBtn.addEventListener('click', restartGame);
     </script>
 </body>
