@@ -10,7 +10,7 @@
             user-select: none;
         }
         body {
-            background: linear-gradient(145deg, #1e3c2c, #2a5a3a);
+            background: #1e3c2c;
             min-height: 100vh;
             margin: 0;
             display: flex;
@@ -368,8 +368,7 @@
                                 if (!addMove(nr, nc)) break;
                             }
                         }
-                        break;
-                    }
+                        break;\n                    }
                     case 'R': {
                         for (const [dr, dc] of [[-1,0],[1,0],[0,-1],[0,1]]) {
                             for (let i = 1; i < 8; i++) {
@@ -377,8 +376,7 @@
                                 if (!addMove(nr, nc)) break;
                             }
                         }
-                        break;
-                    }
+                        break;\n                    }
                     case 'Q': {
                         for (const [dr, dc] of [[-1,-1],[-1,1],[1,-1],[1,1],[-1,0],[1,0],[0,-1],[0,1]]) {
                             for (let i = 1; i < 8; i++) {
@@ -386,8 +384,7 @@
                                 if (!addMove(nr, nc)) break;
                             }
                         }
-                        break;
-                    }
+                        break;\n                    }
                     case 'K': {
                         for (const [dr, dc] of [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]]) {
                             const nr = row + dr, nc = col + dc;
