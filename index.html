@@ -3,8 +3,8 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="凤凰蛋成就展示主页，附带太空飞船、象棋、聊天、搜索等静态页面。">
-    <title>凤凰蛋成就展示</title>
+    <meta name="description" content="个人小网站主页，附带太空飞船、象棋、聊天、搜索等静态页面。">
+    <title>我的小网站</title>
     <style>
         * {
             margin: 0;
@@ -76,86 +76,6 @@
             font-weight: 500;
         }
         
-        .achievement-section {
-            background: linear-gradient(to bottom, #fff9c4, #ffecb3);
-            border-radius: 15px;
-            padding: 30px;
-            margin: 30px 0;
-            border: 3px dashed #ff9800;
-            position: relative;
-        }
-        
-        .achievement-section::before {
-            content: "★ 成就 ★";
-            position: absolute;
-            top: -15px;
-            left: 50%;
-            transform: translateX(-50%);
-            background-color: #ff5722;
-            color: white;
-            padding: 5px 20px;
-            border-radius: 20px;
-            font-weight: bold;
-            font-size: 1.1rem;
-            letter-spacing: 1px;
-        }
-        
-        .message {
-            font-size: 1.8rem;
-            color: #d32f2f;
-            margin-bottom: 30px;
-            line-height: 1.5;
-            padding: 15px;
-            background-color: rgba(255, 255, 255, 0.7);
-            border-radius: 10px;
-            border-left: 5px solid #ff9800;
-        }
-        
-        .emoji {
-            font-size: 2.5rem;
-            display: inline-block;
-            animation: bounce 2s infinite;
-            margin: 0 10px;
-        }
-        
-        @keyframes bounce {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-15px); }
-        }
-        
-        .egg-container {
-            margin: 30px 0;
-            padding: 20px;
-            background-color: rgba(255, 255, 255, 0.8);
-            border-radius: 15px;
-            display: inline-block;
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
-            transition: transform 0.3s ease;
-            max-width: 100%;
-            overflow: hidden;
-        }
-        
-        .egg-container:hover {
-            transform: scale(1.05);
-        }
-        
-        .egg-image {
-            max-width: 100%;
-            height: auto;
-            border-radius: 10px;
-            border: 5px solid #ffd700;
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
-            display: block;
-            margin: 0 auto;
-        }
-        
-        .egg-caption {
-            margin-top: 15px;
-            font-size: 1.2rem;
-            color: #ff5722;
-            font-weight: bold;
-        }
-        
         .navigation {
             display: flex;
             justify-content: center;
@@ -218,18 +138,6 @@
             text-align: center;
         }
         
-        .counter {
-            background-color: #ffd700;
-            color: #d32f2f;
-            padding: 5px 15px;
-            border-radius: 20px;
-            font-weight: bold;
-            margin-left: 10px;
-            font-size: 1.1rem;
-            display: inline-block;
-        }
-        
-        /* 安全警告样式 */
         .security-notice {
             background-color: #ffebee;
             border: 2px solid #d32f2f;
@@ -254,53 +162,15 @@
             content: "⚠️";
         }
         
-        .error-message {
-            color: #d32f2f;
-            background-color: #ffebee;
-            padding: 10px;
-            border-radius: 5px;
-            margin: 10px 0;
-            border-left: 4px solid #d32f2f;
-            display: none;
-        }
-        
-        /* 响应式设计 */
         @media (max-width: 768px) {
-            .container {
-                padding: 30px 20px;
-            }
-            
-            h1 {
-                font-size: 2.2rem;
-            }
-            
-            .message {
-                font-size: 1.4rem;
-            }
-            
-            .navigation {
-                flex-direction: column;
-                align-items: center;
-            }
-            
-            .nav-btn {
-                width: 80%;
-                text-align: center;
-            }
+            .container { padding: 30px 20px; }
+            h1 { font-size: 2.2rem; }
+            .navigation { flex-direction: column; align-items: center; }
+            .nav-btn { width: 80%; text-align: center; }
         }
         
         @media (max-width: 480px) {
-            h1 {
-                font-size: 1.8rem;
-            }
-            
-            .message {
-                font-size: 1.2rem;
-            }
-            
-            .egg-container {
-                padding: 10px;
-            }
+            h1 { font-size: 1.8rem; }
         }
     </style>
 </head>
@@ -309,35 +179,14 @@
         <h1>我的小网站</h1>
         <p class="subtitle">记录每一个重要的游戏时刻</p>
         
-        <!-- 安全警告区域（仅在检测到问题时显示） -->
         <div id="securityNotice" class="security-notice">
             <h3>安全提示</h3>
             <p>检测到潜在的安全问题。已对内容进行安全处理，请确保您的输入是安全的。</p>
         </div>
         
-        <div class="achievement-section">
-            <p class="message">
-                <span class="emoji">🎉</span>
-                你看到这个网页就代表我已经得到超级凤凰蛋(2500)了
-                <span class="emoji">🎉</span>
-            </p>
-            
-            <!-- 错误消息区域 -->
-            <div id="errorMessage" class="error-message"></div>
-            
-            <div class="egg-container">
-                <p class="egg-caption">超级凤凰蛋 <span class="counter">等级: 2500</span></p>
-            </div>
-            
-            <p style="margin-top: 20px; color: #666; font-size: 1.1rem;">
-                这是一个稀有的游戏成就，只有顶尖玩家才能获得！<br>
-                凤凰蛋象征着力量、重生和不懈的努力。
-            </p>
-        </div>
-        
         <div class="navigation">
             <a href="space.html" class="nav-btn space">🚀 太空飞船冒险</a>
-            <a href="about.html" class="nav-btn my">📖 关于我</a>
+            <a href="about.html" class="nav-btn my">📖 关于</a>
             <a href="chess.html" class="nav-btn other">♟ 国际象棋</a>
             <a href="pvz.html" class="nav-btn other">🌻 植物大战僵尸</a>
             <a href="chat.html" class="nav-btn other">💬 AI 聊天</a>
@@ -345,7 +194,7 @@
         </div>
         
         <div class="footer">
-            <p>© 2026 我的小网站 | 游戏成就分享</p>
+            <p>© 2026 我的小网站</p>
         </div>
     </div>
     
@@ -357,99 +206,29 @@
             return div.textContent;
         }
         
-        function showErrorMessage(message) {
-            const errorDiv = document.getElementById('errorMessage');
-            errorDiv.textContent = sanitizeInput(message);
-            errorDiv.style.display = 'block';
-        }
-        
         function checkURLSecurity() {
             const urlParams = new URLSearchParams(window.location.search);
             let hasSecurityIssue = false;
-            
+            const suspiciousPatterns = [
+                /<script/i, /javascript:/i, /onerror=/i, /onload=/i, /onclick=/i, /'">/
+            ];
             for (const [key, value] of urlParams) {
-                const suspiciousPatterns = [
-                    /<script/i,
-                    /javascript:/i,
-                    /onerror=/i,
-                    /onload=/i,
-                    /onclick=/i,
-                    /'">/
-                ];
-                
                 for (const pattern of suspiciousPatterns) {
-                    if (pattern.test(value)) {
-                        hasSecurityIssue = true;
-                        console.warn('检测到可疑URL参数:', key, value);
-                        break;
-                    }
+                    if (pattern.test(value)) { hasSecurityIssue = true; break; }
                 }
-                
                 if (hasSecurityIssue) break;
             }
-            
             if (hasSecurityIssue) {
                 document.getElementById('securityNotice').style.display = 'block';
-                console.log('安全事件: 检测到可疑URL参数');
             }
         }
         
         document.addEventListener('DOMContentLoaded', function() {
             checkURLSecurity();
-            
-            const achievementSection = document.querySelector('.achievement-section');
-            achievementSection.addEventListener('click', function() {
-                this.style.transform = 'scale(0.99)';
-                setTimeout(() => {
-                    this.style.transform = 'scale(1)';
-                }, 200);
-                createSafeCelebration();
-            });
-            
-            function createSafeCelebration() {
-                const emojis = ['✨', '🌟', '🎊', '🥳', '🎉', '⭐'];
-                const container = document.querySelector('.container');
-                
-                for (let i = 0; i < 12; i++) {
-                    const emoji = document.createElement('div');
-                    emoji.textContent = emojis[Math.floor(Math.random() * emojis.length)];
-                    emoji.style.position = 'absolute';
-                    emoji.style.fontSize = Math.random() * 20 + 20 + 'px';
-                    emoji.style.left = Math.random() * 100 + '%';
-                    emoji.style.top = Math.random() * 100 + '%';
-                    emoji.style.opacity = '0.9';
-                    emoji.style.zIndex = '1000';
-                    emoji.style.pointerEvents = 'none';
-                    emoji.style.animation = `floatUp ${Math.random() * 1 + 1}s forwards`;
-                    
-                    container.appendChild(emoji);
-                    
-                    setTimeout(() => {
-                        if (emoji.parentNode) {
-                            emoji.remove();
-                        }
-                    }, 1500);
-                }
-                
-                if (!document.querySelector('#celebrate-style')) {
-                    const style = document.createElement('style');
-                    style.id = 'celebrate-style';
-                    style.textContent = `
-                        @keyframes floatUp {
-                            0% { transform: translateY(0) rotate(0deg); opacity: 0.9; }
-                            100% { transform: translateY(-100px) rotate(360deg); opacity: 0; }
-                        }
-                    `;
-                    document.head.appendChild(style);
-                }
-            }
-            
             const userContentElements = document.querySelectorAll('[data-user-content]');
             userContentElements.forEach(element => {
                 const originalContent = element.getAttribute('data-user-content');
-                if (originalContent) {
-                    element.textContent = sanitizeInput(originalContent);
-                }
+                if (originalContent) element.textContent = sanitizeInput(originalContent);
             });
         });
     </script>
