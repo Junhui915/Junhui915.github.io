@@ -41,8 +41,6 @@ python3 -m http.server 8000
 ├── ai-chat.html            # 聊天页面
 ├── start-page.html          # 搜索起始页
 ├── about.html               # 关于页面
-├── app.png                 # 站点图片资源
-├── phoenix_egg.jpg          # 站点图片资源
 └── README.md               # 项目说明
 ```
 
