@@ -20,6 +20,7 @@
 | `ai-chat.html` | 聊天页面 | 聊天界面，保存聊天配置和历史会话。 |
 | `start-page.html` | 起始页 | 搜索入口、快捷链接、待办和浏览历史等本地功能。 |
 | `about.html` | 关于 | 站点版本、平台和基础说明信息。 |
+| `404.html` | 错误页 | 访问不存在的页面时显示，提供返回主页入口。 |
 
 ## 本地查看
 
@@ -41,6 +42,8 @@ python3 -m http.server 8000
 ├── ai-chat.html            # 聊天页面
 ├── start-page.html          # 搜索起始页
 ├── about.html               # 关于页面
+├── 404.html                 # 页面不存在提示页
+├── favicon.svg              # 站点图标
 └── README.md               # 项目说明
 ```
 
